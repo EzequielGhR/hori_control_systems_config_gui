@@ -141,3 +141,11 @@ func (pDevice *Device) SetPedalSensitivity(pedal Pedal, val int) error {
 
 	return pDevice.WriteValue(string(pedal), strconv.Itoa(val))
 }
+
+func (pDevice *Device) SetWheelSensitivity(val int) error {
+	if err := checkRange("wheel_sensitivity", val, -3, 3); err != nil {
+		return err
+	}
+
+	return pDevice.WriteValue("wheel_sensitivity", strconv.Itoa(val))
+}

@@ -282,3 +282,37 @@ func TestPedalSensitivity(t *testing.T) {
 		})
 	}
 }
+
+func TestWheelSensitivity(t *testing.T) {
+	type testEntry struct {
+		name    string
+		val     int
+		wantErr bool
+	}
+
+	tests := []testEntry{
+		{"Valid value 0", 0, false},
+		{"Max value", 3, false},
+		{"Min value", -3, false},
+		{"Below minimum", -7, true},
+		{"Above maximum", 9, true},
+	}
+
+	for _, tEntry := range tests {
+		t.Run(tEntry.name, func(t *testing.T) {
+			pDev := &Device{Path: t.TempDir(), ID: "test-dev"}
+			err := pDev.SetWheelSensitivity(tEntry.val)
+
+			if (err != nil) != tEntry.wantErr {
+				t.Fatalf("SetWheelSensitivity(%d) error = %v, wantErr = %v", tEntry.val, err, tEntry.wantErr)
+			}
+
+			if !tEntry.wantErr {
+				got, err := pDev.ReadInt("wheel_sensitivity")
+				if err != nil || got != tEntry.val {
+					t.Errorf("read back wheel_sensitivity = %d (err: %v), want %d", got, err, tEntry.val)
+				}
+			}
+		})
+	}
+}
