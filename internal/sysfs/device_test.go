@@ -147,3 +147,29 @@ func TestDeviceReadAndWrite(t *testing.T) {
 		},
 	)
 }
+
+func TestSetSwap(t *testing.T) {
+	type testEntry struct {
+		mode    SwapMode
+		wantErr bool
+	}
+
+	tests := []testEntry{
+		{SwapAuto, false},
+		{SwapOn, false},
+		{SwapOff, false},
+		{SwapMode("invalid"), true},
+		{SwapMode(""), true},
+	}
+
+	for _, tEntry := range tests {
+		t.Run(string(tEntry.mode), func(t *testing.T) {
+			pDev := &Device{Path: t.TempDir(), ID: "test-dev"}
+			err := pDev.SetSwap(tEntry.mode)
+			if (err != nil) != tEntry.wantErr {
+				t.Fatalf("SetSwap(%q) error = %v, wantErr = %v", tEntry.mode, err, tEntry.wantErr)
+			}
+		})
+	}
+
+}

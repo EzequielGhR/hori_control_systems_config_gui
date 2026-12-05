@@ -13,10 +13,17 @@ const DriverDir = "/sys/bus/hid/drivers/hid-hori-control-systems"
 
 var ErrDeviceNotFound = errors.New("HORI Truck Control System not found in sysfs")
 
+type SwapMode string
 type Device struct {
 	Path string
 	ID   string
 }
+
+const (
+	SwapAuto SwapMode = "auto"
+	SwapOn   SwapMode = "on"
+	SwapOff  SwapMode = "off"
+)
 
 func FindDevice() (*Device, error) {
 	return FindDeviceIn(DriverDir)
@@ -66,4 +73,13 @@ func (pDevice *Device) WriteValue(attr string, val string) error {
 	}
 
 	return nil
+}
+
+func (pDevice *Device) SetSwap(mode SwapMode) error {
+	switch mode {
+	case SwapAuto, SwapOn, SwapOff:
+		return pDevice.WriteValue("swap", string(mode))
+	default:
+		return fmt.Errorf("Invalid swap mode %q: must be auto, on, or off", mode)
+	}
 }
