@@ -112,3 +112,11 @@ func (pDevice *Device) SetRange(deg int) error {
 
 	return pDevice.WriteValue("range", strconv.Itoa(deg))
 }
+
+func (pDevice *Device) SetWheelDeadzone(val int) error {
+	if err := checkRange("wheel_deadzone", val, -3, 3); err != nil {
+		return err
+	}
+
+	return pDevice.WriteValue("wheel_deadzone", strconv.Itoa(val))
+}

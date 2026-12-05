@@ -210,3 +210,38 @@ func TestSetRange(t *testing.T) {
 		})
 	}
 }
+
+func TestSetWheelDeadzone(t *testing.T) {
+	type testEntry struct {
+		name    string
+		val     int
+		wantErr bool
+	}
+
+	tests := []testEntry{
+		{"maximum 3", 3, false},
+		{"minimum -3", -3, false},
+		{"setting 1", 1, false},
+		{"setting 0", 0, false},
+		{"below minimum -5", -5, true},
+		{"above maximum 4", 4, true},
+	}
+
+	for _, tEntry := range tests {
+		t.Run(tEntry.name, func(t *testing.T) {
+			pDev := &Device{Path: t.TempDir(), ID: "test-dev"}
+			err := pDev.SetWheelDeadzone(tEntry.val)
+
+			if (err != nil) != tEntry.wantErr {
+				t.Fatalf("SetWheelDeadzone(%d) error = %v, wantErr = %v", tEntry.val, err, tEntry.wantErr)
+			}
+
+			if !tEntry.wantErr {
+				got, err := pDev.ReadInt("wheel_deadzone")
+				if err != nil || got != tEntry.val {
+					t.Errorf("read back deadzone = %d (err: %v), want %d", got, err, tEntry.val)
+				}
+			}
+		})
+	}
+}
