@@ -316,3 +316,59 @@ func TestWheelSensitivity(t *testing.T) {
 		})
 	}
 }
+
+func TestForceFeedbackStrength(t *testing.T) {
+	type testEntry struct {
+		name    string
+		val     int
+		wantErr bool
+	}
+
+	tests := []testEntry{
+		{"Valid strength 6", 6, false},
+		{"Over the maximum", 12, true},
+		{"Under the minimum", 0, true},
+	}
+
+	for _, tEntry := range tests {
+		t.Run(tEntry.name, func(t *testing.T) {
+			pDev := &Device{Path: t.TempDir(), ID: "test-dev"}
+			err := pDev.SetFFBStrength(tEntry.val)
+
+			if (err != nil) != tEntry.wantErr {
+				got, err := pDev.ReadInt("ffb_strength")
+				if err != nil || got != tEntry.val {
+					t.Errorf("read back ffb_strength = %d (err: %v), want %d", got, err, tEntry.val)
+				}
+			}
+		})
+	}
+}
+
+func TestForceFeedbackVibration(t *testing.T) {
+	type testEntry struct {
+		name    string
+		val     int
+		wantErr bool
+	}
+
+	tests := []testEntry{
+		{"Valid vibration -1", -1, false},
+		{"Over the maximum", 3, true},
+		{"Under the minimum", -4, true},
+	}
+
+	for _, tEntry := range tests {
+		t.Run(tEntry.name, func(t *testing.T) {
+			pDev := &Device{Path: t.TempDir(), ID: "test-dev"}
+			err := pDev.SetFFBVibration(tEntry.val)
+
+			if (err != nil) != tEntry.wantErr {
+				got, err := pDev.ReadInt("ffb_strength")
+				if err != nil || got != tEntry.val {
+					t.Errorf("read back ffb_strength = %d (err: %v), want %d", got, err, tEntry.val)
+				}
+			}
+		})
+	}
+}

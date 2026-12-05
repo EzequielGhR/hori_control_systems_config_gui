@@ -149,3 +149,19 @@ func (pDevice *Device) SetWheelSensitivity(val int) error {
 
 	return pDevice.WriteValue("wheel_sensitivity", strconv.Itoa(val))
 }
+
+func (pDevice *Device) SetFFBStrength(val int) error {
+	if err := checkRange("ffb_strength", val, 1, 10); err != nil {
+		return err
+	}
+
+	return pDevice.WriteValue("ffb_strength", strconv.Itoa(val))
+}
+
+func (pDevice *Device) SetFFBVibration(val int) error {
+	if err := checkRange("ffb_vibration", val, -2, 2); err != nil {
+		return err
+	}
+
+	return pDevice.WriteValue("ffb_vibration", strconv.Itoa(val))
+}
