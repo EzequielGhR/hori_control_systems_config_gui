@@ -9,6 +9,8 @@ import (
 	"strings"
 )
 
+// <<< Main constants and type definitions >>>
+
 const DriverDir = "/sys/bus/hid/drivers/hid-hori-control-systems"
 
 var ErrDeviceNotFound = errors.New("HORI Truck Control System not found in sysfs")
@@ -24,6 +26,8 @@ const (
 	SwapOn   SwapMode = "on"
 	SwapOff  SwapMode = "off"
 )
+
+// <<< Find device >>>
 
 func FindDevice() (*Device, error) {
 	return FindDeviceIn(DriverDir)
@@ -47,6 +51,8 @@ func FindDeviceIn(driverDir string) (*Device, error) {
 
 	return nil, ErrDeviceNotFound
 }
+
+// <<< Helper functions >>>
 
 func (pDevice *Device) ReadString(attr string) (string, error) {
 	data, err := os.ReadFile(filepath.Join(pDevice.Path, attr))
@@ -75,6 +81,16 @@ func (pDevice *Device) WriteValue(attr string, val string) error {
 	return nil
 }
 
+func checkRange(name string, val int, min int, max int) error {
+	if val < min || val > max {
+		return fmt.Errorf("%s %d out of range [%d..%d]", name, val, min, max)
+	}
+
+	return nil
+}
+
+// <<< Setters >>>
+
 func (pDevice *Device) SetSwap(mode SwapMode) error {
 	switch mode {
 	case SwapAuto, SwapOn, SwapOff:
@@ -82,4 +98,17 @@ func (pDevice *Device) SetSwap(mode SwapMode) error {
 	default:
 		return fmt.Errorf("Invalid swap mode %q: must be auto, on, or off", mode)
 	}
+}
+
+// SetRange sets steering output range: 0 (game setting) or 180..1800 in 90-degree steps
+func (pDevice *Device) SetRange(deg int) error {
+	if err := checkRange("steering range", deg, 180, 1800); err != nil && deg != 0 {
+		return err
+	}
+
+	if deg%90 != 0 {
+		return fmt.Errorf("Invalid steering range %d: must be a multiple of 90 degrees", deg)
+	}
+
+	return pDevice.WriteValue("range", strconv.Itoa(deg))
 }

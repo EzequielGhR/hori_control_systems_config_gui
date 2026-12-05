@@ -173,3 +173,40 @@ func TestSetSwap(t *testing.T) {
 	}
 
 }
+
+func TestSetRange(t *testing.T) {
+	type testEntry struct {
+		name    string
+		deg     int
+		wantErr bool
+	}
+
+	tests := []testEntry{
+		{"game setting zero", 0, false},
+		{"minimum valid 180", 180, false},
+		{"standard 900", 900, false},
+		{"maximum valid 1800", 1800, false},
+		{"below minimum 90", 90, true},
+		{"above maximum 1890", 1890, true},
+		{"non-90 step 500", 500, true},
+		{"negative value", -90, true},
+	}
+
+	for _, tEntry := range tests {
+		t.Run(tEntry.name, func(t *testing.T) {
+			pDev := &Device{Path: t.TempDir(), ID: "test-dev"}
+			err := pDev.SetRange(tEntry.deg)
+
+			if (err != nil) != tEntry.wantErr {
+				t.Fatalf("SetRange(%d) error = %v, wantErr = %v", tEntry.deg, err, tEntry.wantErr)
+			}
+
+			if !tEntry.wantErr {
+				got, err := pDev.ReadInt("range")
+				if err != nil || got != tEntry.deg {
+					t.Errorf("read back range = %d (err: %v), want %d", got, err, tEntry.deg)
+				}
+			}
+		})
+	}
+}
