@@ -1,0 +1,149 @@
+package sysfs
+
+import (
+	"errors"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func TestFindDeviceIn(t *testing.T) {
+	t.Run(
+		"returns ErrDeviceNotFound when directory is empty",
+		func(t *testing.T) {
+			root := t.TempDir()
+			_, err := FindDeviceIn(root)
+			if !errors.Is(err, ErrDeviceNotFound) {
+				t.Fatalf("expected ErrDeviceNotFound, got %v", err)
+			}
+		},
+	)
+
+	t.Run(
+		"ignores non-matching devices and regular files",
+		func(t *testing.T) {
+			root := t.TempDir()
+
+			// Different USB BVID:PID
+			if err := os.Mkdir(filepath.Join(root, "0003:046D:C24F.0001"), 0755); err != nil {
+				t.Fatal(err)
+			}
+
+			// Matching name, but a file instead of a directory
+			if err := os.WriteFile(filepath.Join(root, "0003:0F0D:017A.0002"), []byte(""), 0644); err != nil {
+				t.Fatal(err)
+			}
+
+			_, err := FindDeviceIn(root)
+			if !errors.Is(err, ErrDeviceNotFound) {
+				t.Fatalf("expected ErrDeviceNotFound, got %v", err)
+			}
+		},
+	)
+
+	t.Run(
+		"finds valid HORI device directory",
+		func(t *testing.T) {
+			root := t.TempDir()
+			devName := "0003:0F0D:017A.0005"
+			expectedPath := filepath.Join(root, devName)
+
+			if err := os.Mkdir(expectedPath, 0755); err != nil {
+				t.Fatal(err)
+			}
+
+			dev, err := FindDeviceIn(root)
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+
+			if dev.ID != devName {
+				t.Errorf("expected ID %q, got %q", devName, dev.ID)
+			}
+
+			if dev.Path != expectedPath {
+				t.Errorf("expected Path %q, got %q", expectedPath, dev.Path)
+			}
+		},
+	)
+}
+
+func TestDeviceReadAndWrite(t *testing.T) {
+	devDir := t.TempDir()
+	pDev := &Device{Path: devDir, ID: "0003:0F0D:017A.0001"}
+
+	// Seed mock sysfs files
+	seedFiles := map[string]string{
+		"range":          "900\n",
+		"wheel_deadzone": "-2\n",
+		"swap":           "off\n",
+		"corrupt_int":    "\tnot-a-number\n",
+	}
+
+	for name, content := range seedFiles {
+		if err := os.WriteFile(filepath.Join(devDir, name), []byte(content), 0666); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	t.Run(
+		"ReadString trims trailling newline",
+		func(t *testing.T) {
+			got, err := pDev.ReadString("swap")
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+
+			if got != "off" {
+				t.Errorf("expected %q, got %q", "off", got)
+			}
+		},
+	)
+
+	t.Run(
+		"ReadInt parses positive and negative integers",
+		func(t *testing.T) {
+			rng, err := pDev.ReadInt("range")
+			if err != nil || rng != 900 {
+				t.Fatalf("expected 900, got %d (err: %v)", rng, err)
+			}
+
+			dz, err := pDev.ReadInt("wheel_deadzone")
+			if err != nil || dz != -2 {
+				t.Fatalf("expected -2, got %d (err: %v)", dz, err)
+			}
+		},
+	)
+
+	t.Run(
+		"ReadInt fails on non-numeric attribute",
+		func(t *testing.T) {
+			if _, err := pDev.ReadInt("corrupt_int"); err == nil {
+				t.Fatal("expected an error parsing non-numeric value, got nil")
+			}
+		},
+	)
+
+	t.Run(
+		"WriteValue persists value with trailing newline",
+		func(t *testing.T) {
+			if err := pDev.WriteValue("swap", "on"); err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+
+			raw, err := os.ReadFile(filepath.Join(pDev.Path, "swap"))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if string(raw) != "on\n" {
+				t.Errorf("Expected raw file content %q, got %q", "on\n", string(raw))
+			}
+
+			got, err := pDev.ReadString("swap")
+			if err != nil || got != "on" {
+				t.Errorf("expected ReadString %q, got %q (err: %v)", "on", got, err)
+			}
+		},
+	)
+}
