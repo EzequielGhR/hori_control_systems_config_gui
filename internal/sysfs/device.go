@@ -15,11 +15,18 @@ const DriverDir = "/sys/bus/hid/drivers/hid-hori-control-systems"
 
 var ErrDeviceNotFound = errors.New("HORI Truck Control System not found in sysfs")
 
+type Pedal string
 type SwapMode string
 type Device struct {
 	Path string
 	ID   string
 }
+
+const (
+	PedalThrottle Pedal = "throttle_sensitivity"
+	PedalBrake    Pedal = "brake_sensitivity"
+	PedalClutch   Pedal = "clutch_sensitivity"
+)
 
 const (
 	SwapAuto SwapMode = "auto"
@@ -119,4 +126,18 @@ func (pDevice *Device) SetWheelDeadzone(val int) error {
 	}
 
 	return pDevice.WriteValue("wheel_deadzone", strconv.Itoa(val))
+}
+
+func (pDevice *Device) SetPedalSensitivity(pedal Pedal, val int) error {
+	switch pedal {
+	case PedalThrottle, PedalBrake, PedalClutch:
+	default:
+		return fmt.Errorf("Unknown pedal attribute %q", pedal)
+	}
+
+	if err := checkRange(string(pedal), val, -3, 3); err != nil {
+		return err
+	}
+
+	return pDevice.WriteValue(string(pedal), strconv.Itoa(val))
 }

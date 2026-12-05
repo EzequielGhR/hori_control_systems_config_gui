@@ -245,3 +245,40 @@ func TestSetWheelDeadzone(t *testing.T) {
 		})
 	}
 }
+
+func TestPedalSensitivity(t *testing.T) {
+	type testEntry struct {
+		name    string
+		pedal   Pedal
+		val     int
+		wantErr bool
+	}
+
+	tests := []testEntry{
+		{"Throttle valid 2", PedalThrottle, 2, false},
+		{"Clutch minimum", PedalClutch, -3, false},
+		{"Brake maximum", PedalBrake, 3, false},
+		{"Clutch below minimum", PedalClutch, -4, true},
+		{"Brake above maximum", PedalThrottle, 5, true},
+		{"Invalid pedal in range", Pedal("clork_sensitivity"), 0, true},
+		{"Invalid pedal out of range", Pedal("clork_sensitivity"), 8, true},
+	}
+
+	for _, tEntry := range tests {
+		t.Run(tEntry.name, func(t *testing.T) {
+			pDev := &Device{Path: t.TempDir(), ID: "test-dev"}
+			err := pDev.SetPedalSensitivity(tEntry.pedal, tEntry.val)
+
+			if (err != nil) != tEntry.wantErr {
+				t.Fatalf("SetPedalSensitivity(%d) error = %v, wantErr = %v", tEntry.val, err, tEntry.wantErr)
+			}
+
+			if !tEntry.wantErr {
+				got, err := pDev.ReadInt(string(tEntry.pedal))
+				if err != nil || got != tEntry.val {
+					t.Errorf("read back %s = %d (err: %v), want %d", string(tEntry.pedal), got, err, tEntry.val)
+				}
+			}
+		})
+	}
+}
