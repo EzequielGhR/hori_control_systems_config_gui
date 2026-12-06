@@ -340,6 +340,10 @@ func TestForceFeedbackStrength(t *testing.T) {
 			err := pDev.SetFFBStrength(tEntry.val)
 
 			if (err != nil) != tEntry.wantErr {
+				t.Fatalf("SetFFBStrength(%d) error = %v, wantErr = %v", tEntry.val, err, tEntry.wantErr)
+			}
+
+			if !tEntry.wantErr {
 				got, err := pDev.ReadInt(NameFFStrength)
 				if err != nil || got != tEntry.val {
 					t.Errorf("read back ffb_strength = %d (err: %v), want %d", got, err, tEntry.val)
@@ -368,6 +372,10 @@ func TestForceFeedbackVibration(t *testing.T) {
 			err := pDev.SetFFBVibration(tEntry.val)
 
 			if (err != nil) != tEntry.wantErr {
+				t.Fatalf("SetFFBVibration(%d) error = %v, wantErr = %v", tEntry.val, err, tEntry.wantErr)
+			}
+
+			if !tEntry.wantErr {
 				got, err := pDev.ReadInt(NameFFVibration)
 				if err != nil || got != tEntry.val {
 					t.Errorf("read back ffb_strength = %d (err: %v), want %d", got, err, tEntry.val)
@@ -396,6 +404,10 @@ func TestStickLevel(t *testing.T) {
 			err := pDev.SetStickLevel(tEntry.val)
 
 			if (err != nil) != tEntry.wantErr {
+				t.Fatalf("SetStickLevel(%d) error = %v, wantErr = %v", tEntry.val, err, tEntry.wantErr)
+			}
+
+			if !tEntry.wantErr {
 				got, err := pDev.ReadInt(NameStickLvl)
 				if err != nil || got != tEntry.val {
 					t.Errorf("read back stick_level = %d (err: %v), want %d", got, err, tEntry.val)
@@ -403,4 +415,129 @@ func TestStickLevel(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestGetters(t *testing.T) {
+	devDir := t.TempDir()
+	pDev := &Device{Path: devDir, ID: "test-dev"}
+
+	// Seed mock sysfs files
+	seedFiles := map[string]string{
+		NameRange:     "900\n",
+		NameWheelDz:   "-2\n",
+		NameSwap:      "off\n",
+		NameWheelSens: "3\n",
+		NameFFStrength: "6\n",
+		NameFFVibration: "-1\n",
+		NameStickLvl: "2\n",
+		NameThrotSens: "2\n",
+		NameBrakeSens: "3\n",
+		NameClutchSens: "-3\n",
+	}
+
+	for name, content := range seedFiles {
+		if err := os.WriteFile(filepath.Join(devDir, name), []byte(content), 0666); err != nil {
+			t.Fatalf("failed to seed file %s: %v", name, err)
+		}
+	}
+
+	t.Run("GetSwap", func(t *testing.T) {
+		got, err := pDev.GetSwap()
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if got.value != "off" {
+			t.Errorf("expected %q, got %q", "off", got.value)
+		}
+	})
+
+	t.Run("GetRange", func(t *testing.T) {
+		got, err := pDev.GetRange()
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if got.value != 900 {
+			t.Errorf("expected 900, got %d", got.value)
+		}
+	})
+
+	t.Run("GetWheelDeadzone", func(t *testing.T) {
+		got, err := pDev.GetWheelDeadzone()
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if got.value != -2 {
+			t.Errorf("expected -2, got %d", got.value)
+		}
+	})
+
+	t.Run("GetPedalSensitivity_Throttle", func(t *testing.T) {
+		got, err := pDev.GetPedalSensitivity(PedalThrottle)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if got.value != 2 {
+			t.Errorf("expected 2, got %d", got.value)
+		}
+	})
+
+	t.Run("GetPedalSensitivity_Brake", func(t *testing.T) {
+		got, err := pDev.GetPedalSensitivity(PedalBrake)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if got.value != 3 {
+			t.Errorf("expected 3, got %d", got.value)
+		}
+	})
+
+	t.Run("GetPedalSensitivity_Clutch", func(t *testing.T) {
+		got, err := pDev.GetPedalSensitivity(PedalClutch)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if got.value != -3 {
+			t.Errorf("expected -3, got %d", got.value)
+		}
+	})
+
+	t.Run("GetWheelSensitivity", func(t *testing.T) {
+		got, err := pDev.GetWheelSensitivity()
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if got.value != 3 {
+			t.Errorf("expected 3, got %d", got.value)
+		}
+	})
+
+	t.Run("GetFFBStrength", func(t *testing.T) {
+		got, err := pDev.GetFFBStrength()
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if got.value != 6 {
+			t.Errorf("expected 6, got %d", got.value)
+		}
+	})
+
+	t.Run("GetFFBVibration", func(t *testing.T) {
+		got, err := pDev.GetFFBVibration()
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if got.value != -1 {
+			t.Errorf("expected -1, got %d", got.value)
+		}
+	})
+
+	t.Run("GetStickLevel", func(t *testing.T) {
+		got, err := pDev.GetStickLevel()
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if got.value != 2 {
+			t.Errorf("expected 2, got %d", got.value)
+		}
+	})
 }
