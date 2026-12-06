@@ -32,6 +32,18 @@ type IntAttrData struct {
 	step      int
 }
 
+type IntAttribute struct {
+	attribute string
+	value     int
+	data      *IntAttrData
+}
+
+type StrAttribute struct {
+	attribute string
+	value     string
+	options   []string
+}
+
 const (
 	PedalThrottle Pedal = "throttle_sensitivity"
 	PedalBrake    Pedal = "brake_sensitivity"
