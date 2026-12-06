@@ -63,8 +63,8 @@ func (pDevice *Device) WriteValue(attr string, val string) error {
 }
 
 func checkRange(val int, pAttr *IntAttrData) error {
-	if val < pAttr.minVal || val > pAttr.maxVal {
-		return fmt.Errorf("%s %d out of range [%d..%d]", pAttr.attribute, val, pAttr.minVal, pAttr.maxVal)
+	if val < pAttr.MinVal || val > pAttr.MaxVal {
+		return fmt.Errorf("%s %d out of range [%d..%d]", pAttr.attribute, val, pAttr.MinVal, pAttr.MaxVal)
 	}
 
 	return nil
@@ -163,7 +163,7 @@ func (pDevice *Device) GetSwap() (*StrAttribute, error) {
 		return &StrAttribute{}, err
 	}
 
-	return &StrAttribute{attribute: NameSwap, value: swap, options: []string{string(SwapAuto), string(SwapOff), string(SwapOn)}}, nil
+	return &StrAttribute{Attribute: NameSwap, Value: swap, Options: []string{string(SwapAuto), string(SwapOff), string(SwapOn)}}, nil
 }
 
 func (pDevice *Device) GetRange() (*IntAttribute, error) {
@@ -172,7 +172,7 @@ func (pDevice *Device) GetRange() (*IntAttribute, error) {
 		return &IntAttribute{}, err
 	}
 
-	return &IntAttribute{attribute: NameRange, value: rangeVal, data: &RangeAttr}, nil
+	return &IntAttribute{Attribute: NameRange, Value: rangeVal, Data: &RangeAttr}, nil
 }
 
 func (pDevice *Device) GetWheelDeadzone() (*IntAttribute, error) {
@@ -181,7 +181,7 @@ func (pDevice *Device) GetWheelDeadzone() (*IntAttribute, error) {
 		return &IntAttribute{}, err
 	}
 
-	return &IntAttribute{attribute: NameWheelDz, value: dz, data: &WheelDZAttr}, nil
+	return &IntAttribute{Attribute: NameWheelDz, Value: dz, Data: &WheelDZAttr}, nil
 }
 
 func (pDevice *Device) GetPedalSensitivity(pedal Pedal) (*IntAttribute, error) {
@@ -192,21 +192,21 @@ func (pDevice *Device) GetPedalSensitivity(pedal Pedal) (*IntAttribute, error) {
 			return &IntAttribute{}, err
 		}
 
-		return &IntAttribute{attribute: NameThrotSens, value: sens, data: &ThrottleSensAttr}, nil
+		return &IntAttribute{Attribute: NameThrotSens, Value: sens, Data: &ThrottleSensAttr}, nil
 	case PedalBrake:
 		sens, err := pDevice.ReadInt(NameBrakeSens)
 		if err != nil {
 			return &IntAttribute{}, err
 		}
 
-		return &IntAttribute{attribute: NameBrakeSens, value: sens, data: &BrakeSensAttr}, nil
+		return &IntAttribute{Attribute: NameBrakeSens, Value: sens, Data: &BrakeSensAttr}, nil
 	case PedalClutch:
 		sens, err := pDevice.ReadInt(NameClutchSens)
 		if err != nil {
 			return &IntAttribute{}, err
 		}
 
-		return &IntAttribute{attribute: NameClutchSens, value: sens, data: &ClutchSensAttr}, nil
+		return &IntAttribute{Attribute: NameClutchSens, Value: sens, Data: &ClutchSensAttr}, nil
 	default:
 		return &IntAttribute{}, fmt.Errorf("Unknown pedal attribute %q", pedal)
 	}
@@ -218,7 +218,7 @@ func (pDevice *Device) GetWheelSensitivity() (*IntAttribute, error) {
 		return &IntAttribute{}, err
 	}
 
-	return &IntAttribute{attribute: NameWheelSens, value: sens, data: &WheelSensAttr}, nil
+	return &IntAttribute{Attribute: NameWheelSens, Value: sens, Data: &WheelSensAttr}, nil
 }
 
 func (pDevice *Device) GetFFBStrength() (*IntAttribute, error) {
@@ -227,7 +227,7 @@ func (pDevice *Device) GetFFBStrength() (*IntAttribute, error) {
 		return &IntAttribute{}, err
 	}
 
-	return &IntAttribute{attribute: NameFFStrength, value: strength, data: &FFBStrengthAttr}, nil
+	return &IntAttribute{Attribute: NameFFStrength, Value: strength, Data: &FFBStrengthAttr}, nil
 }
 
 func (pDevice *Device) GetFFBVibration() (*IntAttribute, error) {
@@ -236,7 +236,7 @@ func (pDevice *Device) GetFFBVibration() (*IntAttribute, error) {
 		return &IntAttribute{}, err
 	}
 
-	return &IntAttribute{attribute: NameFFVibration, value: vibration, data: &FFBVibrationAttr}, nil
+	return &IntAttribute{Attribute: NameFFVibration, Value: vibration, Data: &FFBVibrationAttr}, nil
 }
 
 func (pDevice *Device) GetStickLevel() (*IntAttribute, error) {
@@ -245,5 +245,5 @@ func (pDevice *Device) GetStickLevel() (*IntAttribute, error) {
 		return &IntAttribute{}, err
 	}
 
-	return &IntAttribute{attribute: NameStickLvl, value: stickLvl, data: &StickLvlAttr}, nil
+	return &IntAttribute{Attribute: NameStickLvl, Value: stickLvl, Data: &StickLvlAttr}, nil
 }

@@ -423,16 +423,16 @@ func TestGetters(t *testing.T) {
 
 	// Seed mock sysfs files
 	seedFiles := map[string]string{
-		NameRange:     "900\n",
-		NameWheelDz:   "-2\n",
-		NameSwap:      "off\n",
-		NameWheelSens: "3\n",
-		NameFFStrength: "6\n",
+		NameRange:       "900\n",
+		NameWheelDz:     "-2\n",
+		NameSwap:        "off\n",
+		NameWheelSens:   "3\n",
+		NameFFStrength:  "6\n",
 		NameFFVibration: "-1\n",
-		NameStickLvl: "2\n",
-		NameThrotSens: "2\n",
-		NameBrakeSens: "3\n",
-		NameClutchSens: "-3\n",
+		NameStickLvl:    "2\n",
+		NameThrotSens:   "2\n",
+		NameBrakeSens:   "3\n",
+		NameClutchSens:  "-3\n",
 	}
 
 	for name, content := range seedFiles {
@@ -446,8 +446,8 @@ func TestGetters(t *testing.T) {
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if got.value != "off" {
-			t.Errorf("expected %q, got %q", "off", got.value)
+		if got.Value != "off" {
+			t.Errorf("expected %q, got %q", "off", got.Value)
 		}
 	})
 
@@ -456,8 +456,8 @@ func TestGetters(t *testing.T) {
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if got.value != 900 {
-			t.Errorf("expected 900, got %d", got.value)
+		if got.Value != 900 {
+			t.Errorf("expected 900, got %d", got.Value)
 		}
 	})
 
@@ -466,8 +466,8 @@ func TestGetters(t *testing.T) {
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if got.value != -2 {
-			t.Errorf("expected -2, got %d", got.value)
+		if got.Value != -2 {
+			t.Errorf("expected -2, got %d", got.Value)
 		}
 	})
 
@@ -476,8 +476,8 @@ func TestGetters(t *testing.T) {
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if got.value != 2 {
-			t.Errorf("expected 2, got %d", got.value)
+		if got.Value != 2 {
+			t.Errorf("expected 2, got %d", got.Value)
 		}
 	})
 
@@ -486,8 +486,8 @@ func TestGetters(t *testing.T) {
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if got.value != 3 {
-			t.Errorf("expected 3, got %d", got.value)
+		if got.Value != 3 {
+			t.Errorf("expected 3, got %d", got.Value)
 		}
 	})
 
@@ -496,8 +496,8 @@ func TestGetters(t *testing.T) {
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if got.value != -3 {
-			t.Errorf("expected -3, got %d", got.value)
+		if got.Value != -3 {
+			t.Errorf("expected -3, got %d", got.Value)
 		}
 	})
 
@@ -506,8 +506,8 @@ func TestGetters(t *testing.T) {
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if got.value != 3 {
-			t.Errorf("expected 3, got %d", got.value)
+		if got.Value != 3 {
+			t.Errorf("expected 3, got %d", got.Value)
 		}
 	})
 
@@ -516,8 +516,8 @@ func TestGetters(t *testing.T) {
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if got.value != 6 {
-			t.Errorf("expected 6, got %d", got.value)
+		if got.Value != 6 {
+			t.Errorf("expected 6, got %d", got.Value)
 		}
 	})
 
@@ -526,8 +526,8 @@ func TestGetters(t *testing.T) {
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if got.value != -1 {
-			t.Errorf("expected -1, got %d", got.value)
+		if got.Value != -1 {
+			t.Errorf("expected -1, got %d", got.Value)
 		}
 	})
 
@@ -536,8 +536,8 @@ func TestGetters(t *testing.T) {
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if got.value != 2 {
-			t.Errorf("expected 2, got %d", got.value)
+		if got.Value != 2 {
+			t.Errorf("expected 2, got %d", got.Value)
 		}
 	})
 }

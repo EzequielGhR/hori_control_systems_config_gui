@@ -27,21 +27,21 @@ type Device struct {
 
 type IntAttrData struct {
 	attribute string
-	maxVal    int
-	minVal    int
-	step      int
+	MaxVal    int
+	MinVal    int
+	Step      int
 }
 
 type IntAttribute struct {
-	attribute string
-	value     int
-	data      *IntAttrData
+	Attribute string
+	Value     int
+	Data      *IntAttrData
 }
 
 type StrAttribute struct {
-	attribute string
-	value     string
-	options   []string
+	Attribute string
+	Value     string
+	Options   []string
 }
 
 const (
