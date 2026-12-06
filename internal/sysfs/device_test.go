@@ -7,6 +7,10 @@ import (
 	"testing"
 )
 
+func mockDevice(t *testing.T) *Device {
+	return &Device{Path: t.TempDir(), ID: "test-dev"}
+}
+
 func TestFindDeviceIn(t *testing.T) {
 	t.Run(
 		"returns ErrDeviceNotFound when directory is empty",
@@ -74,10 +78,10 @@ func TestDeviceReadAndWrite(t *testing.T) {
 
 	// Seed mock sysfs files
 	seedFiles := map[string]string{
-		"range":          "900\n",
-		"wheel_deadzone": "-2\n",
-		"swap":           "off\n",
-		"corrupt_int":    "\tnot-a-number\n",
+		NameRange:     "900\n",
+		NameWheelDz:   "-2\n",
+		NameSwap:      "off\n",
+		"corrupt_int": "\tnot-a-number\n",
 	}
 
 	for name, content := range seedFiles {
@@ -89,7 +93,7 @@ func TestDeviceReadAndWrite(t *testing.T) {
 	t.Run(
 		"ReadString trims trailling newline",
 		func(t *testing.T) {
-			got, err := pDev.ReadString("swap")
+			got, err := pDev.ReadString(NameSwap)
 			if err != nil {
 				t.Fatalf("unexpected error: %v", err)
 			}
@@ -103,7 +107,7 @@ func TestDeviceReadAndWrite(t *testing.T) {
 	t.Run(
 		"ReadInt parses positive and negative integers",
 		func(t *testing.T) {
-			rng, err := pDev.ReadInt("range")
+			rng, err := pDev.ReadInt(NameRange)
 			if err != nil || rng != 900 {
 				t.Fatalf("expected 900, got %d (err: %v)", rng, err)
 			}
@@ -127,11 +131,11 @@ func TestDeviceReadAndWrite(t *testing.T) {
 	t.Run(
 		"WriteValue persists value with trailing newline",
 		func(t *testing.T) {
-			if err := pDev.WriteValue("swap", "on"); err != nil {
+			if err := pDev.WriteValue(NameSwap, "on"); err != nil {
 				t.Fatalf("unexpected error: %v", err)
 			}
 
-			raw, err := os.ReadFile(filepath.Join(pDev.Path, "swap"))
+			raw, err := os.ReadFile(filepath.Join(pDev.Path, NameSwap))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -140,7 +144,7 @@ func TestDeviceReadAndWrite(t *testing.T) {
 				t.Errorf("Expected raw file content %q, got %q", "on\n", string(raw))
 			}
 
-			got, err := pDev.ReadString("swap")
+			got, err := pDev.ReadString(NameSwap)
 			if err != nil || got != "on" {
 				t.Errorf("expected ReadString %q, got %q (err: %v)", "on", got, err)
 			}
@@ -164,7 +168,7 @@ func TestSetSwap(t *testing.T) {
 
 	for _, tEntry := range tests {
 		t.Run(string(tEntry.mode), func(t *testing.T) {
-			pDev := &Device{Path: t.TempDir(), ID: "test-dev"}
+			pDev := mockDevice(t)
 			err := pDev.SetSwap(tEntry.mode)
 			if (err != nil) != tEntry.wantErr {
 				t.Fatalf("SetSwap(%q) error = %v, wantErr = %v", tEntry.mode, err, tEntry.wantErr)
@@ -194,7 +198,7 @@ func TestSetRange(t *testing.T) {
 
 	for _, tEntry := range tests {
 		t.Run(tEntry.name, func(t *testing.T) {
-			pDev := &Device{Path: t.TempDir(), ID: "test-dev"}
+			pDev := mockDevice(t)
 			err := pDev.SetRange(tEntry.deg)
 
 			if (err != nil) != tEntry.wantErr {
@@ -202,7 +206,7 @@ func TestSetRange(t *testing.T) {
 			}
 
 			if !tEntry.wantErr {
-				got, err := pDev.ReadInt("range")
+				got, err := pDev.ReadInt(NameRange)
 				if err != nil || got != tEntry.deg {
 					t.Errorf("read back range = %d (err: %v), want %d", got, err, tEntry.deg)
 				}
@@ -229,7 +233,7 @@ func TestSetWheelDeadzone(t *testing.T) {
 
 	for _, tEntry := range tests {
 		t.Run(tEntry.name, func(t *testing.T) {
-			pDev := &Device{Path: t.TempDir(), ID: "test-dev"}
+			pDev := mockDevice(t)
 			err := pDev.SetWheelDeadzone(tEntry.val)
 
 			if (err != nil) != tEntry.wantErr {
@@ -237,7 +241,7 @@ func TestSetWheelDeadzone(t *testing.T) {
 			}
 
 			if !tEntry.wantErr {
-				got, err := pDev.ReadInt("wheel_deadzone")
+				got, err := pDev.ReadInt(NameWheelDz)
 				if err != nil || got != tEntry.val {
 					t.Errorf("read back deadzone = %d (err: %v), want %d", got, err, tEntry.val)
 				}
@@ -266,7 +270,7 @@ func TestPedalSensitivity(t *testing.T) {
 
 	for _, tEntry := range tests {
 		t.Run(tEntry.name, func(t *testing.T) {
-			pDev := &Device{Path: t.TempDir(), ID: "test-dev"}
+			pDev := mockDevice(t)
 			err := pDev.SetPedalSensitivity(tEntry.pedal, tEntry.val)
 
 			if (err != nil) != tEntry.wantErr {
@@ -300,7 +304,7 @@ func TestWheelSensitivity(t *testing.T) {
 
 	for _, tEntry := range tests {
 		t.Run(tEntry.name, func(t *testing.T) {
-			pDev := &Device{Path: t.TempDir(), ID: "test-dev"}
+			pDev := mockDevice(t)
 			err := pDev.SetWheelSensitivity(tEntry.val)
 
 			if (err != nil) != tEntry.wantErr {
@@ -308,7 +312,7 @@ func TestWheelSensitivity(t *testing.T) {
 			}
 
 			if !tEntry.wantErr {
-				got, err := pDev.ReadInt("wheel_sensitivity")
+				got, err := pDev.ReadInt(NameWheelSens)
 				if err != nil || got != tEntry.val {
 					t.Errorf("read back wheel_sensitivity = %d (err: %v), want %d", got, err, tEntry.val)
 				}
@@ -332,11 +336,11 @@ func TestForceFeedbackStrength(t *testing.T) {
 
 	for _, tEntry := range tests {
 		t.Run(tEntry.name, func(t *testing.T) {
-			pDev := &Device{Path: t.TempDir(), ID: "test-dev"}
+			pDev := mockDevice(t)
 			err := pDev.SetFFBStrength(tEntry.val)
 
 			if (err != nil) != tEntry.wantErr {
-				got, err := pDev.ReadInt("ffb_strength")
+				got, err := pDev.ReadInt(NameFFStrength)
 				if err != nil || got != tEntry.val {
 					t.Errorf("read back ffb_strength = %d (err: %v), want %d", got, err, tEntry.val)
 				}
@@ -360,11 +364,11 @@ func TestForceFeedbackVibration(t *testing.T) {
 
 	for _, tEntry := range tests {
 		t.Run(tEntry.name, func(t *testing.T) {
-			pDev := &Device{Path: t.TempDir(), ID: "test-dev"}
+			pDev := mockDevice(t)
 			err := pDev.SetFFBVibration(tEntry.val)
 
 			if (err != nil) != tEntry.wantErr {
-				got, err := pDev.ReadInt("ffb_strength")
+				got, err := pDev.ReadInt(NameFFVibration)
 				if err != nil || got != tEntry.val {
 					t.Errorf("read back ffb_strength = %d (err: %v), want %d", got, err, tEntry.val)
 				}
@@ -388,11 +392,11 @@ func TestStickLevel(t *testing.T) {
 
 	for _, tEntry := range tests {
 		t.Run(tEntry.name, func(t *testing.T) {
-			pDev := &Device{Path: t.TempDir(), ID: "test-dev"}
+			pDev := mockDevice(t)
 			err := pDev.SetStickLevel(tEntry.val)
 
 			if (err != nil) != tEntry.wantErr {
-				got, err := pDev.ReadInt("stick_level")
+				got, err := pDev.ReadInt(NameStickLvl)
 				if err != nil || got != tEntry.val {
 					t.Errorf("read back stick_level = %d (err: %v), want %d", got, err, tEntry.val)
 				}

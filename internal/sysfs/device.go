@@ -1,37 +1,11 @@
 package sysfs
 
 import (
-	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
-)
-
-// <<< Main constants and type definitions >>>
-
-const DriverDir = "/sys/bus/hid/drivers/hid-hori-control-systems"
-
-var ErrDeviceNotFound = errors.New("HORI Truck Control System not found in sysfs")
-
-type Pedal string
-type SwapMode string
-type Device struct {
-	Path string
-	ID   string
-}
-
-const (
-	PedalThrottle Pedal = "throttle_sensitivity"
-	PedalBrake    Pedal = "brake_sensitivity"
-	PedalClutch   Pedal = "clutch_sensitivity"
-)
-
-const (
-	SwapAuto SwapMode = "auto"
-	SwapOn   SwapMode = "on"
-	SwapOff  SwapMode = "off"
 )
 
 // <<< Find device >>>
@@ -88,9 +62,9 @@ func (pDevice *Device) WriteValue(attr string, val string) error {
 	return nil
 }
 
-func checkRange(name string, val int, min int, max int) error {
-	if val < min || val > max {
-		return fmt.Errorf("%s %d out of range [%d..%d]", name, val, min, max)
+func checkRange(val int, pAttr *IntAttrData) error {
+	if val < pAttr.minVal || val > pAttr.maxVal {
+		return fmt.Errorf("%s %d out of range [%d..%d]", pAttr.attribute, val, pAttr.minVal, pAttr.maxVal)
 	}
 
 	return nil
@@ -101,7 +75,7 @@ func checkRange(name string, val int, min int, max int) error {
 func (pDevice *Device) SetSwap(mode SwapMode) error {
 	switch mode {
 	case SwapAuto, SwapOn, SwapOff:
-		return pDevice.WriteValue("swap", string(mode))
+		return pDevice.WriteValue(NameSwap, string(mode))
 	default:
 		return fmt.Errorf("Invalid swap mode %q: must be auto, on, or off", mode)
 	}
@@ -109,7 +83,7 @@ func (pDevice *Device) SetSwap(mode SwapMode) error {
 
 // SetRange sets steering output range: 0 (game setting) or 180..1800 in 90-degree steps
 func (pDevice *Device) SetRange(deg int) error {
-	if err := checkRange("steering range", deg, 180, 1800); err != nil && deg != 0 {
+	if err := checkRange(deg, &RangeAttr); err != nil && deg != 0 {
 		return err
 	}
 
@@ -117,25 +91,32 @@ func (pDevice *Device) SetRange(deg int) error {
 		return fmt.Errorf("Invalid steering range %d: must be a multiple of 90 degrees", deg)
 	}
 
-	return pDevice.WriteValue("range", strconv.Itoa(deg))
+	return pDevice.WriteValue(RangeAttr.attribute, strconv.Itoa(deg))
 }
 
 func (pDevice *Device) SetWheelDeadzone(val int) error {
-	if err := checkRange("wheel_deadzone", val, -3, 3); err != nil {
+	if err := checkRange(val, &WheelDZAttr); err != nil {
 		return err
 	}
 
-	return pDevice.WriteValue("wheel_deadzone", strconv.Itoa(val))
+	return pDevice.WriteValue(WheelDZAttr.attribute, strconv.Itoa(val))
 }
 
 func (pDevice *Device) SetPedalSensitivity(pedal Pedal, val int) error {
+	pAttr := &IntAttrData{}
+
 	switch pedal {
-	case PedalThrottle, PedalBrake, PedalClutch:
+	case PedalThrottle:
+		pAttr = &ThrottleSensAttr
+	case PedalBrake:
+		pAttr = &BrakeSensAttr
+	case PedalClutch:
+		pAttr = &ClutchSensAttr
 	default:
 		return fmt.Errorf("Unknown pedal attribute %q", pedal)
 	}
 
-	if err := checkRange(string(pedal), val, -3, 3); err != nil {
+	if err := checkRange(val, pAttr); err != nil {
 		return err
 	}
 
@@ -143,33 +124,33 @@ func (pDevice *Device) SetPedalSensitivity(pedal Pedal, val int) error {
 }
 
 func (pDevice *Device) SetWheelSensitivity(val int) error {
-	if err := checkRange("wheel_sensitivity", val, -3, 3); err != nil {
+	if err := checkRange(val, &WheelSensAttr); err != nil {
 		return err
 	}
 
-	return pDevice.WriteValue("wheel_sensitivity", strconv.Itoa(val))
+	return pDevice.WriteValue(WheelSensAttr.attribute, strconv.Itoa(val))
 }
 
 func (pDevice *Device) SetFFBStrength(val int) error {
-	if err := checkRange("ffb_strength", val, 1, 10); err != nil {
+	if err := checkRange(val, &FFBStrengthAttr); err != nil {
 		return err
 	}
 
-	return pDevice.WriteValue("ffb_strength", strconv.Itoa(val))
+	return pDevice.WriteValue(FFBStrengthAttr.attribute, strconv.Itoa(val))
 }
 
 func (pDevice *Device) SetFFBVibration(val int) error {
-	if err := checkRange("ffb_vibration", val, -2, 2); err != nil {
+	if err := checkRange(val, &FFBVibrationAttr); err != nil {
 		return err
 	}
 
-	return pDevice.WriteValue("ffb_vibration", strconv.Itoa(val))
+	return pDevice.WriteValue(FFBVibrationAttr.attribute, strconv.Itoa(val))
 }
 
 func (pDevice *Device) SetStickLevel(val int) error {
-	if err := checkRange("stick_level", val, 0, 3); err != nil {
+	if err := checkRange(val, &StickLvlAttr); err != nil {
 		return err
 	}
 
-	return pDevice.WriteValue("stick_level", strconv.Itoa(val))
+	return pDevice.WriteValue(StickLvlAttr.attribute, strconv.Itoa(val))
 }
