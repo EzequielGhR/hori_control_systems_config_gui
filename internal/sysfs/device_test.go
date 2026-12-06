@@ -372,3 +372,31 @@ func TestForceFeedbackVibration(t *testing.T) {
 		})
 	}
 }
+
+func TestStickLevel(t *testing.T) {
+	type testEntry struct {
+		name    string
+		val     int
+		wantErr bool
+	}
+
+	tests := []testEntry{
+		{"Valid stick level 2", 2, false},
+		{"Under the minimum", -1, true},
+		{"Over the maximum", 5, true},
+	}
+
+	for _, tEntry := range tests {
+		t.Run(tEntry.name, func(t *testing.T) {
+			pDev := &Device{Path: t.TempDir(), ID: "test-dev"}
+			err := pDev.SetStickLevel(tEntry.val)
+
+			if (err != nil) != tEntry.wantErr {
+				got, err := pDev.ReadInt("stick_level")
+				if err != nil || got != tEntry.val {
+					t.Errorf("read back stick_level = %d (err: %v), want %d", got, err, tEntry.val)
+				}
+			}
+		})
+	}
+}

@@ -165,3 +165,11 @@ func (pDevice *Device) SetFFBVibration(val int) error {
 
 	return pDevice.WriteValue("ffb_vibration", strconv.Itoa(val))
 }
+
+func (pDevice *Device) SetStickLevel(val int) error {
+	if err := checkRange("stick_level", val, 0, 3); err != nil {
+		return err
+	}
+
+	return pDevice.WriteValue("stick_level", strconv.Itoa(val))
+}
