@@ -154,3 +154,96 @@ func (pDevice *Device) SetStickLevel(val int) error {
 
 	return pDevice.WriteValue(StickLvlAttr.attribute, strconv.Itoa(val))
 }
+
+// <<< Getters >>>
+
+func (pDevice *Device) GetSwap() (*StrAttribute, error) {
+	swap, err := pDevice.ReadString(NameSwap)
+	if err != nil {
+		return &StrAttribute{}, err
+	}
+
+	return &StrAttribute{attribute: NameSwap, value: swap, options: []string{string(SwapAuto), string(SwapOff), string(SwapOn)}}, nil
+}
+
+func (pDevice *Device) GetRange() (*IntAttribute, error) {
+	rangeVal, err := pDevice.ReadInt(NameRange)
+	if err != nil {
+		return &IntAttribute{}, err
+	}
+
+	return &IntAttribute{attribute: NameRange, value: rangeVal, data: &RangeAttr}, nil
+}
+
+func (pDevice *Device) GetWheelDeadzone() (*IntAttribute, error) {
+	dz, err := pDevice.ReadInt(NameWheelDz)
+	if err != nil {
+		return &IntAttribute{}, err
+	}
+
+	return &IntAttribute{attribute: NameWheelDz, value: dz, data: &WheelDZAttr}, nil
+}
+
+func (pDevice *Device) GetPedalSensitivity(pedal Pedal) (*IntAttribute, error) {
+	switch pedal {
+	case PedalThrottle:
+		sens, err := pDevice.ReadInt(NameThrotSens)
+		if err != nil {
+			return &IntAttribute{}, err
+		}
+
+		return &IntAttribute{attribute: NameThrotSens, value: sens, data: &ThrottleSensAttr}, nil
+	case PedalBrake:
+		sens, err := pDevice.ReadInt(NameBrakeSens)
+		if err != nil {
+			return &IntAttribute{}, err
+		}
+
+		return &IntAttribute{attribute: NameBrakeSens, value: sens, data: &BrakeSensAttr}, nil
+	case PedalClutch:
+		sens, err := pDevice.ReadInt(NameClutchSens)
+		if err != nil {
+			return &IntAttribute{}, err
+		}
+
+		return &IntAttribute{attribute: NameClutchSens, value: sens, data: &ClutchSensAttr}, nil
+	default:
+		return &IntAttribute{}, fmt.Errorf("Unknown pedal attribute %q", pedal)
+	}
+}
+
+func (pDevice *Device) GetWheelSensitivity() (*IntAttribute, error) {
+	sens, err := pDevice.ReadInt(NameWheelSens)
+	if err != nil {
+		return &IntAttribute{}, err
+	}
+
+	return &IntAttribute{attribute: NameWheelSens, value: sens, data: &WheelSensAttr}, nil
+}
+
+func (pDevice *Device) GetFFBStrength() (*IntAttribute, error) {
+	strength, err := pDevice.ReadInt(NameFFStrength)
+	if err != nil {
+		return &IntAttribute{}, err
+	}
+
+	return &IntAttribute{attribute: NameFFStrength, value: strength, data: &FFBStrengthAttr}, nil
+}
+
+func (pDevice *Device) GetFFBVibration() (*IntAttribute, error) {
+	vibration, err := pDevice.ReadInt(NameFFVibration)
+	if err != nil {
+		return &IntAttribute{}, err
+	}
+
+	return &IntAttribute{attribute: NameFFVibration, value: vibration, data: &FFBVibrationAttr}, nil
+}
+
+func (pDevice *Device) GetStickLevel() (*IntAttribute, error) {
+	stickLvl, err := pDevice.ReadInt(NameStickLvl)
+	if err != nil {
+		return &IntAttribute{}, err
+	}
+
+	return &IntAttribute{attribute: NameStickLvl, value: stickLvl, data: &StickLvlAttr}, nil
+}
