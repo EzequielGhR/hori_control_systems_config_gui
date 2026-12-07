@@ -163,7 +163,7 @@ func (pDevice *Device) GetSwap() (*StrAttribute, error) {
 		return &StrAttribute{}, err
 	}
 
-	return &StrAttribute{Attribute: NameSwap, Value: swap, Options: []string{string(SwapAuto), string(SwapOff), string(SwapOn)}}, nil
+	return &StrAttribute{Attribute: NameSwap, Value: strings.Split(swap, " ")[0], Options: []string{string(SwapAuto), string(SwapOff), string(SwapOn)}}, nil
 }
 
 func (pDevice *Device) GetRange() (*IntAttribute, error) {
